@@ -294,19 +294,19 @@ Lab Screenshots and Description
 
     <div class="config-image">
 
-        <img src="screenshots/OPNSense_Startup.png"
-             alt="OPNSense Startup">
+        <img src="screenshots/PFSense IP Setup.png"
+             alt="PF IP Setup">
 
     </div>
 
     <div class="config-text">
 
-        <h3>OPNSense Firewall Terminal Startup</h3>
+        <h3>pfSense Firewall Deployed</h3>
 
         <p>
 
-        Installed OPNSense Firewall OS into Virtualbox. Terminal started up
-        for firwall configuration.
+        Installed pfSense with four interfaces, one per network segment: WAN through VMware NAT,
+        LAN (192.168.10.1), DMZ (192.168.20.1) and management (192.168.30.1).
 
         </p>
 
@@ -320,20 +320,19 @@ Lab Screenshots and Description
 
     <div class="config-image">
 
-        <img src="screenshots/OPNSense_WAN_LAN_IP_Assignment.png"
+        <img src="screenshots/Firewall Alieses over port nums.png"
              alt="WAN Configuration">
 
     </div>
 
     <div class="config-text">
 
-        <h3>WAN Configuration</h3>
+        <h3>Host and Network Aliases</h3>
 
         <p>
 
-        Configured WAN and LAN in terminal. Statically assigned
-        LAN IP address as the gateway to proper VLAN (192.168.10.1).
-        WAN IP dynamically assigned to NAT adapter on VM (10.0.x.x).
+        Defined the domain controllers and all private address ranges (RFC1918) as aliases,
+        used to control traffic between segments.
 
         </p>
 
@@ -349,19 +348,20 @@ Lab Screenshots and Description
 
     <div class="config-image">
 
-        <img src="screenshots/OPNSense_Ping_Confirmation.png"
-             alt="LAN Configuration">
+        <img src="screenshots/LAN Rules FW.png"
+             alt="LAN Rules">
 
     </div>
 
     <div class="config-text">
 
-        <h3>Connectivity Confirmation</h3>
+        <h3>LAN Rule Creation</h3>
 
         <p>
 
-        Confirmed successful LAN-to-WAN communication by pinging 8.8.8.8 and google.com, 
-        validating Internet connectivity and functional DNS resolution.
+        Replaced the default allow-all rule with least-privilege rules. The LAN can reach the internet and specific
+        DMZ services, but is explicitly blocked from the management network.
+        Rules are evaluated top to bottom, so the block sits above the internet rule.
 
         </p>
 
@@ -377,20 +377,20 @@ Lab Screenshots and Description
 
     <div class="config-image">
 
-        <img src="screenshots/VirtualBox_Win11 Host_IP_Config.png"
-             alt="Windows Network Configuration">
+        <img src="screenshots/DMZ FW Rules.png"
+             alt="DMZ FW Creation">
 
     </div>
     
     <div class="config-text">
 
-        <h3>Windows 11 IP Assignment & Network Connectivity</h3>
+        <h3>DMZ Rules</h3>
 
         <p>
 
-        Manually configured Windows 11 internet adapter to proper VLAN (192.168.10.10).
-        used ipconfig command to verify IP address and Gateway.
-        Verified connectivity by pinging 8.8.8.8 and Google.com.
+        DMZ servers get only DNS, time, ping and outbound web access for updates.
+        A final block rule stops the DMZ from reaching internal networks, 
+        which contains a compromised public-facing server.
 
         </p>
 
