@@ -441,12 +441,12 @@ Lab Screenshots and Description
 
     <div class="config-text">
 
-        <h3>Ubuntu Server Network Configuration</h3>
+        <h3>DNS Integration with Active Directory</h3>
 
         <p>
 
-        Configured yaml file in nano to assign static IP address and Default
-        Gateway address. Ubuntu Server was put on VLAN 192.168.10.20/24.
+        Configured pfSense to forward lab.local lookups to the domain controller,
+        so servers in every segment can find AD services. This connects the firewall to the identity side of the lab.
 
         </p>
 
@@ -460,19 +460,19 @@ Lab Screenshots and Description
 
     <div class="config-image">
 
-        <img src="screenshots/VirtualBox_UbuntuS_Ping.png"
-             alt="NAT Configuration">
+        <img src="screenshots/AD DC Setup/Verify Domain and Services.png"
+             alt="DC Online">
 
     </div>
 
     <div class="config-text">
 
-        <h3>Verify Ubuntu Server Connectivity</h3>
+        <h3>Domain Controller Online</h3>
 
         <p>
 
-        Used Ping to verify connectivity on the internet using 8.8.8.8
-        and Google.com. 
+        Promoted Windows Server 2025 to a domain controller for the lab.local domain.
+        DNS resolves the domain to DC01 (192.168.10.10), and the core directory services (AD DS, DNS, Kerberos, NetLogon) are all running.
 
         </p>
 
@@ -487,20 +487,19 @@ Lab Screenshots and Description
 
     <div class="config-image">
 
-        <img src="screenshots/VirtualBox_Win11 Host_Port_Config.png"
-             alt="Firewall Configuration">
+        <img src="screenshots/AD DC Setup/Verify Forest.png"
+             alt="Verify Forest">
 
     </div>
 
     <div class="config-text">
 
-        <h3>Firewall GUI Configuration</h3>
+        <h3>Forest Verified</h3>
 
         <p>
 
-        Logged into the firewall's GUI on the Windows client. Blocked 
-        insecure ports on LAN side, such as Server Message Block (SMB port 445), Telnet (port 23),
-        and Remote Desktop Protocol (port 3389). 
+        A new Active Directory forest at the Windows Server 2025 functional level,
+        with DC01 holding the global catalog and the forest-wide operations master roles.
 
         </p>
 
@@ -514,20 +513,20 @@ Lab Screenshots and Description
 
     <div class="config-image">
 
-        <img src="screenshots/VirtualBox_Win11 Host_port_status_update.png"
-             alt="port status">
+        <img src="screenshots/AD DC Setup/OU Structure Creation.png"
+             alt="OU Structure Creation">
 
     </div>
 
     <div class="config-text">
 
-        <h3>Verify ports are being blcoked</h3>
+        <h3>OU Design</h3>
 
         <p>
 
-        Went into powershell and ran "Test-NetConnection" on the Ubuntu Server Host for
-        ports 445 and 80. The cmdlet verifies that port 445 did NOT succeed a TCP test,
-        but port 80 did, as the firewall rule has port 80 as "Allowed" in the rule set.
+        Built the directory structure with PowerShell: departments (HR, IT, Finance) under Users, separate OUs for workstations and servers,
+        and dedicated OUs for admin accounts, service accounts and disabled users. 
+        New computers are redirected into the Workstations OU automatically, so they get the right policies from the start.
         </p>
 
     </div>
@@ -540,19 +539,20 @@ Lab Screenshots and Description
 
     <div class="config-image">
 
-        <img src="screenshots/VirtualBox_UbuntuS_Apache_status.png"
-             alt="Apache Configuration">
+        <img src="screenshots/AD DC Setup/Create Groups and Users.png"
+             alt="Groups and Users">
 
     </div>
 
     <div class="config-text">
 
-        <h3>Apache Web Server Online</h3>
+        <h3>Role Based Access Control (RBAC)</h3>
 
         <p>
 
-        Installed and updated Apache Web Server on Ubuntu. Status shows that it
-        is online and active via IP address 192.168.10.20. 
+        Created role groups (GG_) for who people are and resource groups (DL_) for what they can access, 
+        then nested the role groups into the resource groups. Permissions are granted only to groups,
+        never to individual users, which keeps access easy to audit and remove.
 
         </p>
 
@@ -567,21 +567,20 @@ Lab Screenshots and Description
 
     <div class="config-image">
 
-        <img src="screenshots/VirtualBox_Win11 Host_Apache_Webpage.png"
+        <img src="screenshots/AD DC Setup/Test User Creation.png"
              alt="Apache Configuration">
 
     </div>
 
     <div class="config-text">
 
-        <h3>Apache Web Server Online</h3>
+        <h3>User Provisioning</h3>
 
         <p>
 
-        Verified that Apache is online by accessing the GUI on the
-        Windows host device via 192.168.10.20.
-        All services (Apache, OPNSense, and Windows) are actively online
-        and running in this state. 
+        Created test users in their department OUs with PowerShell,
+        set their Department attribute, and added each to the matching role group. 
+        The initial password is entered as a secure string, so it never appears in the script.
 
         </p>
 
@@ -595,89 +594,25 @@ Lab Screenshots and Description
 
     <div class="config-image">
 
-        <img src="screenshots/VirtualBox_Win11 Host_icmp_ws.png"
-             alt="Packet Capture Configuration">
+        <img src="screenshots/AD DC Setup/Allow IT to reset Passowords.png"
+             alt="Delegate Helpdesk role">
 
     </div>
 
     <div class="config-text">
 
-        <h3>ICMP Packket Analysis</h3>
+        <h3>Delegated help desk access</h3>
 
         <p>
 
-        Verified that packets are moving throughout the network.
-        Started with ICMP, we can verify that we see replies and 
-        requests from all devices on the network. Starting with
-        OPNSense (192.168.10.1) to the Windows VLAN (192.168.10.10).
-        We also verified the Apache Server (192.168.10.20) is receiving
-        replies from the Windows machine (192.168.10.10).
+        Created a GG_HelpDesk group and delegated password resets on the Users OU,
+        so help desk staff can assist users without being Domain Admins. implementing a least privilege practice.
 
         </p>
 
     </div>
 
 </div>
-
-<!-- TCP Handshake -->
-
-<div class="config-item">
-
-    <div class="config-image">
-
-        <img src="screenshots/VirtualBox_Win11 Host_tcp_3whs.png"
-             alt="TCP Configuration">
-
-    </div>
-
-    <div class="config-text">
-
-        <h3>Verify TCP Communication</h3>
-
-        <p>
-
-        In Wireshark, the packets captured a successfull HTTP
-        communication between the Windows 11 Client and the 
-        Apache Web Server through the OPNSense Firewall. Traffice confirmed TCP
-        Connectivity, HTTP Get Requests, and HTTP 200 OK responses while demonstrating
-        packet inspection and network troubleshooting skills. 
-
-        </p>
-
-    </div>
-
-</div>
-
-<!-- TCP Dump -->
-
-<div class="config-item">
-
-    <div class="config-image">
-
-        <img src="screenshots/VirtualBox_UbuntuS_tcp_dump_p80.png"
-             alt="TCP Dump">
-
-    </div>
-
-    <div class="config-text">
-
-        <h3>tcpdump analysis</h3>
-
-        <p>
-
-        I also used tcpdump to capture packets on the Apache Server side.
-        The packet capture confirms successful TCP communication, HTTP GET requests,
-        HTTP 200 OK responses from the Apache web server, and proper routing through the OPNsense firewall.
-        This analysis demonstrates practical experience with packet inspection, protocol analysis,
-        and troubleshooting enterprise network communications.
-
-        </p>
-
-    </div>
-
-</div>
-
-</section>
 
 
 <!-- ==========================
