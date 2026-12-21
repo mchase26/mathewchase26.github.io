@@ -174,7 +174,7 @@ Project Overview
 
 <p>
 
-NOTE: This project is still under creation. I am continuously adding screenshots and descriptions as this poject continues to develop. 
+NOTE: This project is still being developed. I am continuously adding screenshots and descriptions as this poject continues to develop. 
     
 The objective of this lab is to deploy deploy a Windows Server Domain Controller running Active Directory
 behind a pfSense Firewall. I orgainized users and groups with RBAC and delegated password-reset rights to the Help Desk IT Group.
@@ -623,7 +623,11 @@ LESSONS LEARNED & INCIDENT REPORT
 
 <h2 class="section-title">
 
-Project Summary
+Project Status : In Development
+
+Phase 1 (network segmentation and firewall) and Phase 2 (Active Directory and IAM foundation) are complete.
+Next Step: a domain-joined Windows client and Group Policy, PowerShell onboarding and offboarding automation, Linux servers,
+centralized monitoring, and hybrid identity with Microsoft Entra ID (MFA and Conditional Access).
 
 </h2>
 
@@ -637,21 +641,23 @@ Project Summary
 
         <ul>
 
-            <li>Static IP configuration requires proper gateway assignment.</li>
+            <li>Plan the OU structure before creating users, because it determines where policies and delegated permissions apply.</li>
             
-            <li>Configured WAN and LAN interfaces.</li>
+            <li>Grant permissions to groups, not individual users (AGDLP), so access is easy to audit and remove.</li>
 
-            <li>Implemented DHCP services.</li>
+            <li>Delegation lets help desk staff reset passwords without Domain Admin rights.</li>
 
-            <li>Validated DNS resolution.</li>
+            <li>A domain controller should use itself for DNS and reach public names through a forwarder, not a public DNS server.</li>
             
-            <li>Firewall rules should follow least privilege for security.</li>
+            <li>Forwarding the AD domain from the firewall to the domain controller lets every network segment find domain services.</li>
 
-            <li>Packet captures validate firewall behavior.</li>
+            <li>Firewall rules are evaluated top to bottom and the first match wins, so block rules must sit above broader allow rules.</li>
 
-            <li>Created and tested firewall rules.</li>
+            <li>Aliases keep firewall rules readable and reduce configuration mistakes.</li>
 
-            <li>Troubleshot network connectivity issues.</li>
+            <li>Prompt for passwords as secure strings instead of storing them in scripts.</li>
+
+            <li>Verify each build step with tools like dcdiag, nslookup and Get-Service before moving on.</li>
 
         </ul>
 
@@ -663,19 +669,19 @@ Project Summary
 
         <h3>Incident  Report</h3>
 
-        <p><strong>Severity:</strong> Informational</p>
+        <p><strong>Severity:</strong> Medium</p>
 
-        <p><strong>Status:</strong> Resolved</p>
+        <p><strong>Status:</strong>Resolved</p>
 
-        <p><strong>Root Cause:</strong> Internal Linux server was unable to communicate with the firewall gateway.</p>
+        <p><strong>Root Cause:</strong> Two firewall rules meant to allow outbound web traffic for updates (DMZ and management networks) used the RFC1918 alias without "invert match." They permitted web traffic to internal private networks instead of to the internet.</p>
 
-        <p><strong>Impact:</strong> Internal hosts could not access external resources until the issue was corrected.</p>
+        <p><strong>Impact:</strong> The rules weakened network segmentation: a compromised DMZ server could have reached web services on internal networks. No servers were deployed in the DMZ yet, so there was no actual exposure.</p>
 
-        <p><strong>Investigation: </strong> Verified IP addressing, subnet mask, and routing. Inspected ARP cache and observed failed neighbor resolution. Determined the firewall LAN interface was assigned to the incorrect virtual adapter.</p>
+        <p><strong>Investigation: </strong> Reviewed the rule set before publishing and compared each rule's destination to its intended purpose. The LAN internet rule correctly used ! RFC1918, but the DMZ and management web rules didn't.</p>
 
-        <p><strong>Resolution:</strong> Corrected the OPNsense interface assignment, restored ARP communication, and validated connectivity using ICMP, HTTP, and packet captures.</p>
+        <p><strong>Resolution:</strong> Enabled invert match on both rules so the destination reads ! RFC1918 (internet only), and updated the rule descriptions to state each rule's purpose.</p>
 
-        <p><strong>Verification:</strong> Confirmed successful host-to-host communication, Internet access, Apache web service availability, and firewall log entries by using Packet Capture Toools and Ping.</p>
+        <p><strong>Verification:</strong> Confirmed the corrected destinations in the rule tables and checked rule order against the block rules. Traffic testing from DMZ hosts is scheduled for when the Linux servers are deployed.</p>
 
 
     </div>
